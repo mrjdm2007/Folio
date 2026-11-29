@@ -134,7 +134,7 @@ val TYPE_LABEL = mapOf("text" to "Text", "h1" to "Title", "h2" to "Heading", "bu
         .background(if (selected) Gold.copy(alpha = 0.18f) else Color.Transparent)
         .then(if (selected) Modifier.border(1.dp, Gold.copy(alpha = 0.35f), RoundedCornerShape(50)) else Modifier)
         .clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 8.dp)) {
-        Text(text, color = if (selected) Gold else Ink.copy(alpha = 0.75f), fontSize = 14.sp,
+        Text(text, color = if (selected) Gold else Ink.copy(alpha = 0.75f), fontSize = 14.sp, maxLines = 1, softWrap = false,
             fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal)
     }
 }
@@ -243,7 +243,6 @@ fun Modifier.glass(shape: Shape): Modifier = this.clip(shape)
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
                 if (cur != null) Ico(Icons.Filled.ArrowBack, "Up") { cur = node?.parentId }
                 Text(node?.title ?: "Library", style = MaterialTheme.typography.titleLarge, maxLines = 1, modifier = Modifier.weight(1f))
-                Ico(Icons.Filled.FlashOn, "Quick note", Gold) { open(s.quickNote()) }
                 Ico(Icons.Filled.Timer, "Focus timer", if (s.timerRunning) Gold else Ink.copy(alpha = 0.8f)) { s.timerToggle() }
             }
             if (cur != null) Text(s.path(cur!!), color = Gold, fontSize = 12.sp, maxLines = 1)

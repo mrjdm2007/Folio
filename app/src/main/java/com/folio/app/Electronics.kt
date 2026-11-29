@@ -112,7 +112,7 @@ private fun multOf(i: Int) = when { i < 10 -> 10.0.pow(i); i == 10 -> 0.1; else 
     var mi by remember { mutableIntStateOf(2) }; var ti by remember { mutableIntStateOf(6) }
     var valueIn by remember { mutableStateOf("4.7k") }
     val ohms = (if (five) d1 * 100 + d2 * 10 + d3 else d1 * 10 + d2) * multOf(mi)
-    Row { Chip("4 bands", !five) { five = false }; Chip("5 bands", five) { five = true } }
+    Row(Modifier.horizontalScroll(rememberScrollState())) { Chip("4 bands", !five) { five = false }; Chip("5 bands", five) { five = true } }
     Box(Modifier.fillMaxWidth().height(44.dp).clip(RoundedCornerShape(22.dp)).background(Color(0xFFD7B98E))) {
         Row(Modifier.fillMaxSize().padding(horizontal = 28.dp), horizontalArrangement = Arrangement.SpaceBetween) {
             val cols = buildList { add(DIGITS[d1].second); add(DIGITS[d2].second); if (five) add(DIGITS[d3].second); add(MULT[mi].second); add(TOL[ti].second) }
@@ -145,7 +145,7 @@ private fun multOf(i: Int) = when { i < 10 -> 10.0.pow(i); i == 10 -> 0.1; else 
     var inp by remember { mutableStateOf("100, 220, 330") }
     val vals = inp.split(",", " ", ";").filter { it.isNotBlank() }.map { parseEng(it) }
     val ok = vals.isNotEmpty() && vals.all { it != null && it > 0 }
-    Row { Chip("Resistors", !cap) { cap = false }; Chip("Capacitors", cap) { cap = true } }
+    Row(Modifier.horizontalScroll(rememberScrollState())) { Chip("Resistors", !cap) { cap = false }; Chip("Capacitors", cap) { cap = true } }
     NumField("Values separated by commas", inp) { inp = it }
     if (!ok) Text("Enter positive values, for example 100, 4.7k, 330.", color = Ink.copy(alpha = 0.6f))
     else {
@@ -166,7 +166,7 @@ private fun multOf(i: Int) = when { i < 10 -> 10.0.pow(i); i == 10 -> 0.1; else 
     var rl by remember { mutableStateOf(false) }
     var rS by remember { mutableStateOf("") }; var xS by remember { mutableStateOf("") }; var fS by remember { mutableStateOf("") }
     val r = parseEng(rS); val x = parseEng(xS); val f = parseEng(fS)
-    Row { Chip("RC filter", !rl) { rl = false }; Chip("RL filter", rl) { rl = true } }
+    Row(Modifier.horizontalScroll(rememberScrollState())) { Chip("RC filter", !rl) { rl = false }; Chip("RL filter", rl) { rl = true } }
     Text("Fill in any two values.", fontSize = 13.sp)
     NumField("Resistance R (Ω)", rS) { rS = it }
     NumField(if (rl) "Inductance L (H)" else "Capacitance C (F)", xS) { xS = it }
@@ -193,7 +193,7 @@ private fun multOf(i: Int) = when { i < 10 -> 10.0.pow(i); i == 10 -> 0.1; else 
     var ratio by remember { mutableStateOf("") }; var db by remember { mutableStateOf("") }
     var pw by remember { mutableStateOf("") }; var dbm by remember { mutableStateOf("") }
     val k = if (power) 10.0 else 20.0
-    Row { Chip("Voltage ratio (20 log)", !power) { power = false }; Chip("Power ratio (10 log)", power) { power = true } }
+    Row(Modifier.horizontalScroll(rememberScrollState())) { Chip("Voltage ratio (20 log)", !power) { power = false }; Chip("Power ratio (10 log)", power) { power = true } }
     NumField("Ratio (output / input)", ratio) { ratio = it; db = "" }
     NumField("Decibels (dB)", db) { db = it; ratio = "" }
     val rr = ratio.toDoubleOrNull(); val dd = db.toDoubleOrNull()
@@ -227,7 +227,7 @@ private fun multOf(i: Int) = when { i < 10 -> 10.0.pow(i); i == 10 -> 0.1; else 
         Row(Modifier.horizontalScroll(rememberScrollState())) {
             listOf("sin(", "cos(", "tan(", "asin(", "acos(", "atan(", "sqrt(", "ln(", "log(", "exp(", "abs(", "^", "pi", "e", "deg", "ans", "(", ")").forEach { t -> Chip(t) { expr += t } }
         }
-        Row { Button({ run() }) { Text("=") }; Chip("Clear") { expr = ""; err = "" }; Chip("Clear history") { history = emptyList() } }
+        Row(Modifier.horizontalScroll(rememberScrollState())) { Button({ run() }) { Text("=") }; Chip("Clear") { expr = ""; err = "" }; Chip("Clear history") { history = emptyList() } }
         if (err.isNotBlank()) Text(err, color = Color(0xFFE57373))
         Text("Angles are in radians. Multiply by deg to use degrees, for example sin(30*deg). ans is the last result.", fontSize = 12.sp, color = Ink.copy(alpha = 0.6f))
         history.forEach { (q, a) ->

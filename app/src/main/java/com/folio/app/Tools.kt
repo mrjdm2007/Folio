@@ -21,7 +21,7 @@ import kotlin.math.*
 @Composable fun ToolsScreen(s: Store) {
     var sub by remember { mutableIntStateOf(0) }
     Column(Modifier.fillMaxSize().padding(12.dp)) {
-        Row { listOf("Converter", "Graph", "Formulas", "Electronics", "Calculator").forEachIndexed { i, t -> Chip(t, sub == i) { sub = i } } }
+        Row(Modifier.horizontalScroll(rememberScrollState())) { listOf("Converter", "Graph", "Formulas", "Electronics", "Calculator").forEachIndexed { i, t -> Chip(t, sub == i) { sub = i } } }
         when (sub) { 0 -> Converter(); 1 -> Grapher(s); 2 -> Formulas(s); 3 -> Electronics(); else -> Calculator() }
     }
 }
@@ -136,7 +136,7 @@ fun evalExpr(src: String, x: Double) = Parser(src.lowercase().replace(" ", ""), 
         Row(Modifier.horizontalScroll(rememberScrollState())) {
             listOf("sin(", "cos(", "tan(", "sqrt(", "abs(", "ln(", "log(", "exp(", "^", "pi", "e", "(", ")").forEach { t -> Chip(t) { expr += t } }
         }
-        Row { Chip("Zoom in") { range = max(1f, range / 2) }; Chip("Zoom out") { range = min(1000f, range * 2) }; Chip("Save graph") { if (err == null) s.update { d -> d.copy(graphs = (d.graphs + expr).distinct()) } } }
+        Row(Modifier.horizontalScroll(rememberScrollState())) { Chip("Zoom in") { range = max(1f, range / 2) }; Chip("Zoom out") { range = min(1000f, range * 2) }; Chip("Save graph") { if (err == null) s.update { d -> d.copy(graphs = (d.graphs + expr).distinct()) } } }
         if (err != null) Text("⚠ $err", color = Gold)
         val gold = Gold; val grid = Ink.copy(alpha = 0.3f)
         Canvas(Modifier.fillMaxWidth().height(320.dp)) {

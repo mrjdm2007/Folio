@@ -5,6 +5,7 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.OutlinedButton
@@ -46,7 +47,7 @@ import java.util.Locale
         }
         Text("Each reminder shows a due flashcard (answer underneath), an upcoming exam, or a topic from your notes to revise. The same item is not repeated on the same day.", fontSize = 13.sp)
         SectionTitle("Remind me every")
-        Row { listOf(1, 2, 3, 4).forEach { h -> Chip("$h h", hours == h) { hours = h; save() } } }
+        Row(Modifier.horizontalScroll(rememberScrollState())) { listOf(1, 2, 3, 4).forEach { h -> Chip("$h h", hours == h) { hours = h; save() } } }
         SectionTitle("Quiet hours")
         HourRow("From", qs) { qs = it; save() }
         HourRow("Until", qe) { qe = it; save() }

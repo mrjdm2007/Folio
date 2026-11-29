@@ -199,7 +199,7 @@ fun streak(d: Data): Int {
             if (q == null) {
                 Text("Finished: $score / ${queue.size}", style = MaterialTheme.typography.titleLarge)
                 weak.entries.sortedByDescending { it.value }.forEach { Text("Review topic: ${it.key} (${it.value} missed)") }
-                Row { Button({ start(queue) }) { Text("Restart") }; Chip("Close") { running = false } }
+                Row(Modifier.horizontalScroll(rememberScrollState())) { Button({ start(queue) }) { Text("Restart") }; Chip("Close") { running = false } }
             } else {
                 Text("Question ${idx + 1} / ${queue.size} · ${q.subject}", color = Gold)
                 Text(q.text, fontSize = 18.sp)
@@ -270,7 +270,7 @@ fun streak(d: Data): Int {
                                 Text(t.text)
                             }
                         }
-                        Row { Chip("Edit exam") { editExam = e.id }; Chip("+ Syllabus task") { taskDlg = e.id }; Chip("Delete exam") { s.update { d -> d.copy(exams = d.exams.filter { it.id != e.id }) } } }
+                        Row(Modifier.horizontalScroll(rememberScrollState())) { Chip("Edit exam") { editExam = e.id }; Chip("+ Syllabus task") { taskDlg = e.id }; Chip("Delete exam") { s.update { d -> d.copy(exams = d.exams.filter { it.id != e.id }) } } }
                     }
                 }
             }
@@ -296,7 +296,7 @@ fun streak(d: Data): Int {
             shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth())
         Chip("Pick a topic from my notes") { pick = true }
         if (pick) TopicPicker(s, "Study which topic?", onPick = { s.timerSubject = it.title }, onClose = { pick = false })
-        Row { listOf(15, 25, 45, 60, 90).forEach { m -> Chip("$m", s.timerMinutes == m) { s.changeTimerMinutes(m) } } }
+        Row(Modifier.horizontalScroll(rememberScrollState())) { listOf(15, 25, 45, 60, 90).forEach { m -> Chip("$m", s.timerMinutes == m) { s.setTimerMinutes(m) } } }
         Text(java.lang.String.format(java.util.Locale.US, "%02d:%02d", s.timerLeft / 60, s.timerLeft % 60), fontSize = 64.sp, color = Gold)
         Row {
             Button({ s.timerToggle() }) { Text(if (s.timerRunning) "Pause" else if (s.timerLeft < s.timerMinutes * 60) "Resume" else "Start") }
