@@ -95,7 +95,11 @@ class Store(app: Application) : AndroidViewModel(app) {
     }
     private var saveJob: Job? = null
     fun update(f: (Data) -> Data) { data = f(data); scheduleSave() }
-    private fun scheduleSave() { saveJob?.cancel(); saveJob = viewModelScope.launch { delay(400); withContext(Dispatchers.IO) { writeNow() } } }
+    private fun scheduleSave() { saveJob?.cancel(); saveJob = viewModelScope.launch { delay(400); withContext(Dispatchers.IO) { writeNow() } }; sync.changed() }
+    /** Applies changes that arrived from another device. They are saved like any edit. */
+    fun applyRemote(f: (Data) -> Data) { data = f(data); scheduleSave() }
+    val sync by lazy { SyncEngine(this, app) }
+    init { sync.start() }
     @Synchronized private fun writeNow() {   // atomic write: a crash can never leave a half-written notebook
         val tmp = File(file.path + ".tmp"); tmp.writeText(json.encodeToString(data)); tmp.renameTo(file)
     }
@@ -293,7 +297,7 @@ class Store(app: Application) : AndroidViewModel(app) {
             if (timerLeft <= 0 && timerRunning) finishTimer()
         }
     }
-    fun changeTimerMinutes(m: Int) { if (!timerRunning) { timerMinutes = m; timerLeft = m * 60; saveTimer() } }
+    fun setTimerMinutes(m: Int) { if (!timerRunning) { timerMinutes = m; timerLeft = m * 60; saveTimer() } }
     fun timerToggle() {
         if (timerRunning) {
             timerJob?.cancel(); timerRunning = false

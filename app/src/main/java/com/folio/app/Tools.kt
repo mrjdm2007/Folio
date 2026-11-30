@@ -194,8 +194,8 @@ fun evalExpr(src: String, x: Double) = Parser(src.lowercase().replace(" ", ""), 
 @Composable fun MoreScreen(s: Store, open: (String) -> Unit, view: (ViewTarget) -> Unit) {
     var sub by remember { mutableIntStateOf(0) }
     Column(Modifier.fillMaxSize().padding(12.dp)) {
-        Row(Modifier.horizontalScroll(rememberScrollState())) { listOf("Bookmarks", "Trash", "Backup", "Checks", "Documents", "Reminders", "Tags").forEachIndexed { i, t -> Chip(t, sub == i) { sub = i } } }
-        when (sub) { 0 -> Bookmarks(s, open); 1 -> TrashView(s); 2 -> Backup(s); 3 -> Checks(s); 4 -> OpenDoc(s, view); 5 -> RemindersScreen(s); else -> TagsScreen(s, open) }
+        Row(Modifier.horizontalScroll(rememberScrollState())) { listOf("Bookmarks", "Trash", "Backup", "Checks", "Documents", "Reminders", "Tags", "Sync").forEachIndexed { i, t -> Chip(t, sub == i) { sub = i } } }
+        when (sub) { 0 -> Bookmarks(s, open); 1 -> TrashView(s); 2 -> Backup(s); 3 -> Checks(s); 4 -> OpenDoc(s, view); 5 -> RemindersScreen(s); 6 -> TagsScreen(s, open); else -> SyncScreen(s) }
     }
 }
 

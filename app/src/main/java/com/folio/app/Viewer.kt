@@ -1,6 +1,5 @@
 package com.folio.app
 
-import androidx.compose.foundation.shape.RoundedCornerShape
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.pdf.PdfRenderer
