@@ -297,6 +297,7 @@ class Store(app: Application) : AndroidViewModel(app) {
             if (timerLeft <= 0 && timerRunning) finishTimer()
         }
     }
+    @JvmName("updateTimerMinutes")
     fun setTimerMinutes(m: Int) { if (!timerRunning) { timerMinutes = m; timerLeft = m * 60; saveTimer() } }
     fun timerToggle() {
         if (timerRunning) {
