@@ -82,10 +82,14 @@ class SyncEngine(private val s: Store, private val app: Application) {
         val tmp = File(stateFile.path + ".tmp"); tmp.writeText(o.toString()); tmp.renameTo(stateFile)
     }
 
+    /** Scroll position and revision history stay on each device, so they never trigger a send. */
+    private fun syncForm(n: Node): Node = n.copy(history = emptyList(), readPos = 0)
+    private val keepDirty = HashSet<String>()
+
     /** Every syncable item in the notebook, as key to JSON text. */
     private fun entities(d: Data): Map<String, String> {
         val m = LinkedHashMap<String, String>()
-        d.nodes.forEach { m["node|${it.id}"] = enc(it) }
+        d.nodes.forEach { m["node|${it.id}"] = enc(syncForm(it)) }
         d.cards.forEach { m["card|${it.id}"] = enc(it) }
         d.questions.forEach { m["question|${it.id}"] = enc(it) }
         d.exams.forEach { m["exam|${it.id}"] = enc(it) }
@@ -182,7 +186,7 @@ class SyncEngine(private val s: Store, private val app: Application) {
     fun changed() {
         if (!configured || paused) return
         debounce?.cancel()
-        debounce = s.viewModelScope.launch { delay(4_000); syncNow() }
+        debounce = s.viewModelScope.launch { delay(4_000); s.viewModelScope.launch { syncNow() } }   // a separate job, so a new edit cannot cancel a sync in progress
     }
 
     suspend fun syncNow(seed: Boolean = false) {
@@ -233,7 +237,10 @@ class SyncEngine(private val s: Store, private val app: Application) {
                     else throw IllegalStateException("Could not download a file (HTTP $c)")
                 }
             }
-            val fresh = evs.filter { it.getLong("seq") !in processed && it.getString("kind") != "file" }
+            val newest = LinkedHashMap<String, JSONObject>()
+            evs.filter { it.getLong("seq") !in processed && it.getString("kind") != "file" }
+                .forEach { newest["${it.getString("kind")}|${it.getString("entity_id")}"] = it }      // only the newest change per item matters
+            val fresh = newest.values.toList()
             val touched = LinkedHashSet<String>()
             var unreadable = 0
             withContext(Dispatchers.Main) {        // applied in one step, so it can never clash with what you are typing
@@ -247,7 +254,8 @@ class SyncEngine(private val s: Store, private val app: Application) {
                         touched.add("$kind|$id")
                     }
                     val ents = entities(d)
-                    touched.forEach { k -> ents[k]?.let { v -> hashes[k] = sha(v) } ?: hashes.remove(k) }
+                    touched.forEach { k -> if (k !in keepDirty) { ents[k]?.let { v -> hashes[k] = sha(v) } ?: hashes.remove(k) } }
+                    keepDirty.clear()
                     d
                 }
             }
@@ -271,17 +279,20 @@ class SyncEngine(private val s: Store, private val app: Application) {
         val text = p.toString()
         return when (kind) {
             "node" -> {
-                val inc = j.decodeFromString<Node>(text)
-                val local = d.nodes.firstOrNull { it.id == inc.id }
-                if (local == null) d.copy(nodes = d.nodes + inc)
+                val inc0 = j.decodeFromString<Node>(text)
+                val local = d.nodes.firstOrNull { it.id == inc0.id }
+                if (local == null) d.copy(nodes = d.nodes + inc0)
                 else {
-                    val mine = enc(local)
+                    val inc = inc0.copy(history = local.history, readPos = local.readPos)     // keep my own history and position
+                    val mine = enc(syncForm(local))
                     when {
-                        mine == enc(inc) -> d
+                        mine == enc(syncForm(inc)) -> d
                         hashes["node|${inc.id}"] == sha(mine) ->                       // I have no unsent edits: take theirs unless it is older
                             if (inc.updated >= local.updated) d.copy(nodes = d.nodes.map { if (it.id == inc.id) inc else it }) else d
-                        local.updated >= inc.updated ->                                // both sides edited it: the newer stays, the older is kept as a copy
-                            d.copy(nodes = d.nodes + inc.copy(id = uid(), title = inc.title + " (conflict copy)"))
+                        local.updated >= inc.updated -> {                              // both sides edited it: the newer stays, the older is kept as a copy
+                            keepDirty.add("node|${inc.id}")                            // my version has still not been sent
+                            d.copy(nodes = d.nodes + inc0.copy(id = uid(), title = inc0.title + " (conflict copy)"))
+                        }
                         else -> d.copy(nodes = d.nodes.map { if (it.id == inc.id) inc else it } + local.copy(id = uid(), title = local.title + " (conflict copy)"))
                     }
                 }

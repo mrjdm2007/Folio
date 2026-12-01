@@ -1,4 +1,4 @@
-# Folio (Android, v0.10.0)
+# Folio (Android, v0.10.1)
 Sync setup: see SUPABASE_SETUP.md
 
 Open this folder in Android Studio (Koala or newer), let Gradle sync, then Run on your phone.
