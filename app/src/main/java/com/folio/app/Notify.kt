@@ -34,18 +34,18 @@ object Prefs { fun p(ctx: Context): SharedPreferences = ctx.getSharedPreferences
 object TimerPrefs {
     private const val SEP = "\u0001"
     @Synchronized fun markLogged(ctx: Context, end: Long): Boolean {
-        val sp = Prefs.p(ctx); val set = sp.getStringSet("logged", emptySet())!!.toMutableSet()
+        val sp = Prefs.p(ctx); val set = (sp.getStringSet("logged", emptySet()) ?: emptySet()).toMutableSet()
         val added = set.add(end.toString())
         if (added) sp.edit().putStringSet("logged", set.sortedBy { it.toLongOrNull() ?: 0L }.takeLast(30).toSet()).commit()
         return added
     }
     @Synchronized fun addPending(ctx: Context, end: Long, subject: String, minutes: Int) {
-        val sp = Prefs.p(ctx); val set = sp.getStringSet("pending", emptySet())!!.toMutableSet()
+        val sp = Prefs.p(ctx); val set = (sp.getStringSet("pending", emptySet()) ?: emptySet()).toMutableSet()
         set.add(listOf(end.toString(), subject.replace(SEP, " "), minutes.toString()).joinToString(SEP))
         sp.edit().putStringSet("pending", set).commit()
     }
     @Synchronized fun takePending(ctx: Context): List<Session> {
-        val sp = Prefs.p(ctx); val set = sp.getStringSet("pending", emptySet())!!
+        val sp = Prefs.p(ctx); val set = sp.getStringSet("pending", emptySet()) ?: emptySet()
         val out = set.mapNotNull { s ->
             val p = s.split(SEP)
             val t = p.getOrNull(0)?.toLongOrNull()
@@ -150,7 +150,7 @@ class ReminderWorker(ctx: Context, p: WorkerParameters) : CoroutineWorker(ctx, p
         val f = File(ctx.filesDir, "folio.json")
         val d = if (f.exists()) runCatching { Json { ignoreUnknownKeys = true }.decodeFromString<com.folio.app.Data>(f.readText()) }.getOrNull() else null
         val today = LocalDate.now().toEpochDay(); val key = "shown_$today"
-        val shown = sp.getStringSet(key, emptySet())!!.toMutableSet()   // so the same topic is not repeated on the same day
+        val shown = (sp.getStringSet(key, emptySet()) ?: emptySet()).toMutableSet()   // so the same topic is not repeated on the same day
         var title: String? = null; var body = ""; var big = ""
         if (d != null) {
             val cards = d.cards.filter { it.due <= System.currentTimeMillis() && it.id !in shown }
